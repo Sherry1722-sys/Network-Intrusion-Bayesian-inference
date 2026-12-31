@@ -1,5 +1,6 @@
 import io
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
@@ -147,7 +148,7 @@ st.dataframe(pd.DataFrame(sensitivity), use_container_width=True, hide_index=Tru
 
 if st.button("Save this assessment to session history", type="primary"):
     st.session_state.history.append({
-        "Recorded (UTC)": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+        "Recorded (Pakistan time)": datetime.now(ZoneInfo("Asia/Karachi")).strftime("%d %b %Y, %I:%M:%S %p"),
         "Prior": prior,
         "Posterior": posterior,
         "Risk level": level,
