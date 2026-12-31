@@ -72,9 +72,17 @@ selected = [key for key in EVIDENCE if key in st.session_state.selected]
 posterior, details = update_risk(prior, selected)
 level = risk_level(posterior, medium_threshold, high_threshold)
 
-# Visual emergency alert for suspicious authentication activity.
-# This is a user-interface warning only; it does not block accounts or take automated action.
-if "failed_logins" in selected:
+# Dynamic emergency alert for every evidence category.
+# Any selected signal triggers the warning; stronger wording follows the risk level.
+if selected:
+    alert_title = "🚨 SECURITY EMERGENCY — SUSPICIOUS ACTIVITY DETECTED"
+    alert_detail = ", ".join(EVIDENCE[key]["label"] for key in selected)
+    if level == "High":
+        alert_detail = "HIGH RISK: " + alert_detail
+    elif level == "Moderate":
+        alert_detail = "POTENTIAL RISK: " + alert_detail
+    else:
+        alert_detail = "Review these observed indicators: " + alert_detail
     st.markdown("""
     <style>
     @keyframes sentinel-red-pulse {
@@ -92,11 +100,13 @@ if "failed_logins" in selected:
     }
     .sentinel-emergency small { display: block; font-weight: 400; margin-top: 6px; color: #ffe1e1; }
     </style>
-    <div class="sentinel-emergency">
-      🚨 SECURITY EMERGENCY — REPEATED FAILED LOGIN ACTIVITY
-      <small>Potentially unauthorized access may be occurring. Verify the account activity and follow your organization's approved incident-response procedure.</small>
-    </div>
     """, unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="sentinel-emergency">{alert_title}<small>{alert_detail}</small>'
+        '<small>Potentially unauthorized or unusual activity may be occurring. Verify the events and follow your organization\'s approved incident-response procedure.</small></div>',
+        unsafe_allow_html=True
+    )
+
 st.divider()
 st.subheader("2. Risk assessment")
 m1, m2, m3, m4 = st.columns(4)
