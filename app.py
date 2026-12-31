@@ -71,6 +71,32 @@ for category, items in groups.items():
 selected = [key for key in EVIDENCE if key in st.session_state.selected]
 posterior, details = update_risk(prior, selected)
 level = risk_level(posterior, medium_threshold, high_threshold)
+
+# Visual emergency alert for suspicious authentication activity.
+# This is a user-interface warning only; it does not block accounts or take automated action.
+if "failed_logins" in selected:
+    st.markdown("""
+    <style>
+    @keyframes sentinel-red-pulse {
+        0%, 100% { background: rgba(150, 0, 0, .16); border-color: #ff3434; box-shadow: 0 0 5px rgba(255, 35, 35, .35); }
+        50% { background: rgba(255, 0, 0, .32); border-color: #ff7777; box-shadow: 0 0 22px rgba(255, 35, 35, .85); }
+    }
+    .sentinel-emergency {
+        animation: sentinel-red-pulse 1s ease-in-out infinite;
+        border: 2px solid #ff3434;
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin: 12px 0 18px 0;
+        color: #fff;
+        font-weight: 700;
+    }
+    .sentinel-emergency small { display: block; font-weight: 400; margin-top: 6px; color: #ffe1e1; }
+    </style>
+    <div class="sentinel-emergency">
+      🚨 SECURITY EMERGENCY — REPEATED FAILED LOGIN ACTIVITY
+      <small>Potentially unauthorized access may be occurring. Verify the account activity and follow your organization's approved incident-response procedure.</small>
+    </div>
+    """, unsafe_allow_html=True)
 st.divider()
 st.subheader("2. Risk assessment")
 m1, m2, m3, m4 = st.columns(4)
