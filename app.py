@@ -151,43 +151,4 @@ with st.expander("Model methodology and limitations"):
     **For a research-grade version:** estimate likelihoods from a properly prepared training split, calibrate on validation data, evaluate on held-out data, and report precision, recall, F1, ROC-AUC, PR-AUC and calibration. Document dataset provenance and class imbalance.
     """)
 
-st.divider()
-st.subheader("4. Train and evaluate with your own dataset")
-st.write("Upload a labeled CSV dataset to train a separate Naive Bayes baseline and inspect held-out evaluation metrics. This is an optional experiment; it does not replace the illustrative evidence panel above.")
-uploaded_dataset = st.file_uploader("Upload labeled network dataset (CSV)", type=["csv"], key="network_dataset_upload")
-if uploaded_dataset is not None:
-    try:
-        dataset = pd.read_csv(uploaded_dataset, low_memory=False)
-        st.success(f"Dataset loaded: {dataset.shape[0]:,} rows and {dataset.shape[1]:,} columns.")
-        st.dataframe(dataset.head(5), use_container_width=True, hide_index=True)
-        target_column = st.selectbox("Select the label / target column", options=list(dataset.columns), index=(list(dataset.columns).index("label") if "label" in dataset.columns else len(dataset.columns)-1))
-        test_fraction = st.slider("Test data proportion", 0.10, 0.40, 0.25, 0.05)
-        st.caption("For faster processing, datasets larger than 100,000 rows are sampled. Remove direct identifiers and leakage columns before training.")
-        if st.button("Train and evaluate Naive Bayes model", type="primary"):
-            with st.spinner("Preparing data and evaluating model..."):
-                from src.dataset_model import train_dataset_model
-                trained_model, metrics = train_dataset_model(dataset, target_column, test_size=test_fraction)
-                st.session_state["dataset_model_metrics"] = metrics
-                st.session_state["dataset_model_object"] = trained_model
-        if "dataset_model_metrics" in st.session_state:
-            metrics = st.session_state["dataset_model_metrics"]
-            st.markdown("#### Held-out test results")
-            q1, q2, q3, q4 = st.columns(4)
-            q1.metric("Accuracy", f"{metrics['accuracy']:.1%}")
-            q2.metric("Precision (weighted)", f"{metrics['precision_weighted']:.1%}")
-            q3.metric("Recall (weighted)", f"{metrics['recall_weighted']:.1%}")
-            q4.metric("F1 (weighted)", f"{metrics['f1_weighted']:.1%}")
-            st.caption(f"Rows used: {metrics['rows_used']:,} • Train: {metrics['train_rows']:,} • Test: {metrics['test_rows']:,} • Features: {metrics['features_used']:,}")
-            labels = metrics["classes"]
-            cm = pd.DataFrame(metrics["confusion_matrix"], index=[f"Actual: {x}" for x in labels], columns=[f"Predicted: {x}" for x in labels])
-            st.markdown("#### Confusion matrix")
-            st.dataframe(cm, use_container_width=True)
-            report_df = pd.DataFrame(metrics["classification_report"]).transpose()
-            st.markdown("#### Per-class performance")
-            st.dataframe(report_df, use_container_width=True)
-            st.download_button("Download classification report (CSV)", report_df.to_csv().encode("utf-8"), "classification_report.csv", "text/csv")
-    except Exception as exc:
-        st.error(f"Could not process this dataset: {exc}")
-        st.info("Check that the CSV has a label column with at least two classes, and that it contains usable feature columns.")
-
 st.caption("Sentinel is an educational decision-support demonstration. Verify findings with authorized tools and human review.")
