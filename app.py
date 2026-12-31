@@ -39,9 +39,13 @@ with st.sidebar:
     preset = st.selectbox("Load a scenario", list(PRESETS))
     if st.button("Apply scenario", use_container_width=True):
         st.session_state.selected = PRESETS[preset].copy()
+        for evidence_key in EVIDENCE:
+            st.session_state[f"evidence_{evidence_key}"] = evidence_key in st.session_state.selected
         st.rerun()
     if st.button("Clear selected evidence", use_container_width=True):
         st.session_state.selected = []
+        for evidence_key in EVIDENCE:
+            st.session_state[f"evidence_{evidence_key}"] = False
         st.rerun()
     st.caption("Prototype v1.1 • Explainable Bayesian model")
 
