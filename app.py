@@ -1,11 +1,12 @@
 import io
-from datetime import datetime
+from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
 
 from src.bayesian_engine import EVIDENCE, PRESETS, risk_level, update_risk
+from src.unsw_model import train_and_evaluate
 
 st.set_page_config(page_title="Sentinel | Network Risk", page_icon="🛡️", layout="wide")
 st.markdown("""
@@ -51,7 +52,42 @@ with st.sidebar:
     st.caption("Prototype v1.1 • Explainable Bayesian model")
 
 st.markdown('<div class="hero"><h1>Network Intrusion Risk Dashboard</h1><p>Evidence-driven risk estimation • Explainable inference • Scenario analysis</p></div>', unsafe_allow_html=True)
-st.warning("Research prototype: likelihood ratios are illustrative assumptions, not trained or calibrated from UNSW-NB15. Results are not validated detection accuracy and must not drive automated security actions.", icon="⚠️")
+st.info("UNSW-NB15 machine-learning evaluation is shown below. The interactive Bayesian evidence panel remains a separate explainable demonstration; its hand-set likelihood ratios are not learned from the dataset.", icon="ℹ️")
+
+st.subheader("UNSW-NB15 trained intrusion classifier")
+st.write("The app verifies the dataset files by SHA-256, checks the documented partition sizes, trains on the training split, and reports performance only on the held-out testing split.")
+if st.button("Start / rerun UNSW-NB15 training", type="primary", use_container_width=False):
+    st.cache_resource.clear()
+    st.cache_data.clear()
+try:
+    with st.spinner("Verifying UNSW-NB15 files and training the classifier. This may take a few minutes on first run..."):
+        trained_model, ml_metrics, ml_report, ml_matrix, ml_metadata = train_and_evaluate()
+    st.success("Training and held-out evaluation completed.")
+    metric_cols = st.columns(6)
+    for col, (metric_name, metric_value) in zip(metric_cols, ml_metrics.items()):
+        col.metric(metric_name, f"{metric_value:.3f}")
+    detail_left, detail_right = st.columns([1, 1])
+    with detail_left:
+        st.markdown("#### Held-out confusion matrix")
+        st.dataframe(
+            pd.DataFrame(ml_matrix, index=["Actual normal", "Actual attack"],
+                         columns=["Predicted normal", "Predicted attack"]),
+            use_container_width=True
+        )
+    with detail_right:
+        st.markdown("#### Classification report")
+        st.dataframe(ml_report.round(3), use_container_width=True)
+    st.caption(
+        f"Verified partitions: {ml_metadata['train_rows']:,} training rows and "
+        f"{ml_metadata['test_rows']:,} testing rows • "
+        f"{ml_metadata['feature_count']} input features "
+        f"({ml_metadata['numeric_count']} numeric, {ml_metadata['categorical_count']} categorical). "
+        "Target: binary label (0 = normal, 1 = attack)."
+    )
+    st.caption("The model excludes the target, attack_cat, and record ID from its input features. Metrics are computed on the separate test partition.")
+except Exception as model_error:
+    st.error(f"UNSW-NB15 training is not available yet: {model_error}")
+    st.info("The classifier will train after the dataset files pass checksum and partition validation. The Bayesian demonstration below remains available independently.")
 
 st.subheader("1. Select observed evidence")
 st.write("Choose signals that have been identified by your authorized monitoring environment. The estimate updates as selections change.")
