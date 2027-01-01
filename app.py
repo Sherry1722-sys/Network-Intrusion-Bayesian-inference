@@ -11,12 +11,34 @@ from src.unsw_model import train_and_evaluate
 st.set_page_config(page_title="Sentinel | Network Risk", page_icon="🛡️", layout="wide")
 st.markdown("""
 <style>
-.block-container {padding-top: 1.8rem; padding-bottom: 2.5rem; max-width: 1450px;}
-.hero {padding: 1.35rem 1.5rem; border: 1px solid rgba(128,128,128,.25); border-radius: 16px; background: linear-gradient(115deg, rgba(30,90,150,.13), rgba(30,160,140,.07)); margin-bottom: 1rem;}
-.hero h1 {margin: 0; font-size: 2rem;}
-.hero p {margin: .35rem 0 0 0; opacity: .78;}
-.small-muted {opacity: .7; font-size: .88rem;}
-div[data-testid="stMetric"] {border: 1px solid rgba(128,128,128,.22); padding: 13px; border-radius: 12px;}
+:root { --sentinel-blue:#38bdf8; --sentinel-cyan:#22d3ee; --sentinel-ink:#0b1220; }
+.block-container {padding: 1.35rem 2rem 3rem; max-width: 1500px;}
+[data-testid="stAppViewContainer"] {background: radial-gradient(ellipse at 12% 0%, rgba(14,116,144,.13), transparent 36%), var(--background-color);}
+[data-testid="stSidebar"] {border-right:1px solid rgba(148,163,184,.16);}
+[data-testid="stSidebar"] > div {background:linear-gradient(180deg,rgba(15,23,42,.98),rgba(10,17,30,.98));}
+.hero {position:relative; overflow:hidden; padding:1.8rem 2rem; border:1px solid rgba(56,189,248,.25); border-radius:22px; background:linear-gradient(115deg,rgba(15,39,68,.96),rgba(12,72,88,.78)); box-shadow:0 18px 45px rgba(2,8,23,.20); margin:0 0 1.25rem;}
+.hero:after {content:""; position:absolute; width:220px; height:220px; right:-65px; top:-105px; border:1px solid rgba(103,232,249,.20); border-radius:50%; box-shadow:0 0 0 24px rgba(103,232,249,.035),0 0 0 48px rgba(103,232,249,.025);}
+.hero-kicker {font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:#67e8f9; font-weight:750; margin-bottom:.55rem;}
+.hero h1 {margin:0; font-size:clamp(1.8rem,3vw,2.65rem); line-height:1.12; color:#f8fafc; font-weight:800;}
+.hero p {margin:.65rem 0 0; color:#cbd5e1; font-size:1rem;}
+.hero-meta {display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.15rem;}
+.hero-chip {font-size:.72rem; color:#e0f2fe; border:1px solid rgba(125,211,252,.25); background:rgba(8,47,73,.55); border-radius:999px; padding:.35rem .7rem;}
+.small-muted {opacity:.72; font-size:.88rem;}
+div[data-testid="stMetric"] {background:linear-gradient(145deg,rgba(30,41,59,.42),rgba(15,23,42,.18)); border:1px solid rgba(125,211,252,.18); padding:1rem 1.05rem; border-radius:16px; box-shadow:0 8px 24px rgba(2,8,23,.10);}
+div[data-testid="stMetric"] label {font-size:.78rem; letter-spacing:.02em;}
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {font-weight:780;}
+.stButton > button, .stDownloadButton > button {border-radius:11px; min-height:2.7rem; font-weight:650; border:1px solid rgba(56,189,248,.28); transition:all .18s ease;}
+.stButton > button:hover, .stDownloadButton > button:hover {border-color:#38bdf8; transform:translateY(-1px); box-shadow:0 7px 18px rgba(14,165,233,.13);}
+div[data-testid="stExpander"] {border:1px solid rgba(148,163,184,.18); border-radius:13px; overflow:hidden;}
+div[data-testid="stDataFrame"], div[data-testid="stTable"] {border:1px solid rgba(148,163,184,.15); border-radius:12px; overflow:hidden;}
+div[data-testid="stProgress"] > div > div {background:linear-gradient(90deg,#0ea5e9,#22d3ee);}
+h2,h3 {letter-spacing:-.025em;}
+hr {border-color:rgba(148,163,184,.16);}
+@media (max-width: 760px) {
+ .block-container {padding:1rem .8rem 2rem;}
+ .hero {padding:1.35rem 1.2rem; border-radius:17px;}
+ .hero p {font-size:.9rem;}
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -51,7 +73,18 @@ with st.sidebar:
         st.rerun()
     st.caption("Prototype v1.1 • Explainable Bayesian model")
 
-st.markdown('<div class="hero"><h1>Network Intrusion Risk Dashboard</h1><p>Evidence-driven risk estimation • Explainable inference • Scenario analysis</p></div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="hero">
+  <div class="hero-kicker">Security analytics platform · Sentinel</div>
+  <h1>Network Intrusion Risk Monitor</h1>
+  <p>Understand suspicious network activity through explainable Bayesian inference and machine-learning evaluation.</p>
+  <div class="hero-meta">
+    <span class="hero-chip">◈ Bayesian risk analysis</span>
+    <span class="hero-chip">◎ UNSW-NB15 evaluation</span>
+    <span class="hero-chip">▣ Assessment audit trail</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 st.info("UNSW-NB15 machine-learning evaluation is shown below. The interactive Bayesian evidence panel remains a separate explainable demonstration; its hand-set likelihood ratios are not learned from the dataset.", icon="ℹ️")
 
 st.subheader("UNSW-NB15 trained intrusion classifier")
